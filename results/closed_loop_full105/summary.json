@@ -149,5 +149,8 @@
     "G4_HIST25_BITEXACT": true,
     "G5_WINS_AND_DRIFT": true,
     "PASS": true
-  }
+  },
+  "git_published_private": true,
+  "git_publish_verify": "results/git_publish_verify.txt",
+  "git_remote": "git@github-chen:tubigbe/tage_tm.git"
 }
