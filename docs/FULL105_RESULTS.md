@@ -1,22 +1,22 @@
-# CBP2025 Full-105 测试结果汇总
+# CBP2025 Full-105 Benchmark Results
 
-## 1. 存储面积概览
+## 1. Storage Budget
 
-| 模块 | 结构配置 | 容量 (Bytes) | 占比 |
+| Component | Geometry | Bytes | Share |
 | --- | --- | ---: | ---: |
-| Pure-TAGE 前端 | CBP2016 TAGE-SC-L（关闭 SC 与 Loop Predictor） | 7,271 | 31.6% |
-| TM 自动机阵列 | 64 clauses × 40 inputs × 2 literals × 7-bit | 4,480 | 19.5% |
-| 非对称局部历史（宽表） | `lh_wide`: 1,024 × 8-bit | 1,024 | 4.4% |
-| 非对称局部历史（深表） | `lh_deep`: 32,768 × 2-bit | 8,192 | 35.6% |
-| 置信度分组 Selector | 4,096 × 4-bit 有符号计数器 `[-8, +7]` | 2,048 | 8.9% |
-| 复用历史寄存器 | BWHIST / IMLI / GHIST 控制余项 | 3 | <0.1% |
-| **整机合计** | **22.48 KiB（2.73× 8.22 KiB TAGE-SC-L）** | **23,018** | **100.0%** |
+| Pure-TAGE frontend | CBP2016 TAGE-SC-L (SC & Loop Predictor off) | 7,271 | 31.6% |
+| TM automata array | 64 clauses × 40 inputs × 2 literals × 7-bit | 4,480 | 19.5% |
+| Local history wide (`lh_wide`) | 1,024 entries × 8-bit | 1,024 | 4.4% |
+| Local history deep (`lh_deep`) | 32,768 entries × 2-bit | 8,192 | 35.6% |
+| Selector table | 4,096 entries × 4-bit signed `[-8, +7]` | 2,048 | 8.9% |
+| Shared history registers | BWHIST / IMLI / GHIST control bits | 3 | <0.1% |
+| **Total** | **22.48 KiB (2.73× 8.22 KiB TAGE-SC-L)** | **23,018** | **100.0%** |
 
-## 2. Full-105 总均值与 6 大类 MPKI 对比
+## 2. Full-105 Overall & Per-Category MPKI
 
-单位均为 MPKI（越低越好）。`50P MPKI` 为 CBP2025 官方 50 Perc 口径，`IPC` 取自 Full Simulation。
+All MPKI numbers are lower-is-better. `50P MPKI` is the official CBP2025 50-percent warmup metric; `IPC` is from Full Simulation.
 
-| 类别 | Trace 数 | Pure-TAGE (7.10 KiB) | 8.22 KiB TAGE-SC-L | **TAGE-TM (22.48 KiB)** | 50P MPKI | IPC | 胜 Pure-TAGE | 胜 TAGE-SC-L |
+| Category | Traces | Pure-TAGE (7.10 KiB) | 8.22 KiB TAGE-SC-L | **TAGE-TM (22.48 KiB)** | 50P MPKI | IPC | Wins vs Pure-TAGE | Wins vs TAGE-SC-L |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `web` | 26 | 5.2869 | 5.1588 | **5.0862** | 4.9575 | 2.4314 | 26/26 | 17/26 |
 | `media` | 4 | 1.4849 | 1.3807 | **1.3509** | 1.1871 | 5.7641 | 4/4 | 3/4 |
@@ -24,14 +24,14 @@
 | `compress` | 8 | 3.1669 | 2.9830 | **3.0178** | 2.9754 | 4.4832 | 8/8 | 2/8 |
 | `int` | 37 | 6.0529 | 5.7623 | **5.8195** | 5.8484 | 3.3815 | 37/37 | 14/37 |
 | `fp` | 14 | 4.9015 | 4.5026 | **4.6942** | 4.9457 | 3.9184 | 14/14 | 0/14 |
-| **全部** | **105** | **4.9172** | **4.6880** | **4.7205** | **4.6939** | **3.2970** | **105/105** | **40/105** |
+| **All** | **105** | **4.9172** | **4.6880** | **4.7205** | **4.6939** | **3.2970** | **105/105** | **40/105** |
 
-- 相对 Pure-TAGE 前端：`-0.1967` MPKI（105/105 全胜），闭合与 8.22 KiB TAGE-SC-L 差距的 **85.82%**。
-- 平均低信心激活率（`hard_rate`）：`8.70%`（其余分支直接透传 Pure-TAGE，不触发 TM 投票与训练）。
+- **vs. Pure-TAGE frontend**: `-0.1967` MPKI (105/105 wins), closing **85.82%** of the gap to 8.22 KiB TAGE-SC-L.
+- **Mean low-confidence activation rate (`hard_rate`)**: `8.70%` (remaining branches bypass TM inference and training directly).
 
-## 3. 全部 105 条 Trace 明细
+## 3. All 105 Traces
 
-| # | Trace | 类别 | Pure-TAGE | 8.22 KiB TAGE-SC-L | **TAGE-TM** | 50P MPKI | IPC | Δ vs Pure | Δ vs SCL |
+| # | Trace | Category | Pure-TAGE | 8.22 KiB TAGE-SC-L | **TAGE-TM** | 50P MPKI | IPC | Δ vs Pure | Δ vs SCL |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | `web_0` | `web` | 1.9132 | 1.8256 | **1.8623** | 1.3510 | 1.8736 | +0.0509 | -0.0367 |
 | 2 | `web_1` | `web` | 4.4091 | 4.3270 | **4.2885** | 4.4357 | 3.1338 | +0.1206 | +0.0385 |

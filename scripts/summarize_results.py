@@ -171,25 +171,25 @@ def fmt(val: float | None, digits: int = 4) -> str:
 
 def write_report(path: Path, rows: list[dict], cat_rows: list[dict], summary: dict) -> None:
     lines: list[str] = []
-    lines.append("# CBP2025 Full-105 测试结果汇总")
+    lines.append("# CBP2025 Full-105 Benchmark Results")
     lines.append("")
-    lines.append("## 1. 存储面积概览")
+    lines.append("## 1. Storage Budget")
     lines.append("")
-    lines.append("| 模块 | 结构配置 | 容量 (Bytes) | 占比 |")
+    lines.append("| Component | Geometry | Bytes | Share |")
     lines.append("| --- | --- | ---: | ---: |")
-    lines.append("| Pure-TAGE 前端 | CBP2016 TAGE-SC-L（关闭 SC 与 Loop Predictor） | 7,271 | 31.6% |")
-    lines.append("| TM 自动机阵列 | 64 clauses × 40 inputs × 2 literals × 7-bit | 4,480 | 19.5% |")
-    lines.append("| 非对称局部历史（宽表） | `lh_wide`: 1,024 × 8-bit | 1,024 | 4.4% |")
-    lines.append("| 非对称局部历史（深表） | `lh_deep`: 32,768 × 2-bit | 8,192 | 35.6% |")
-    lines.append("| 置信度分组 Selector | 4,096 × 4-bit 有符号计数器 `[-8, +7]` | 2,048 | 8.9% |")
-    lines.append("| 复用历史寄存器 | BWHIST / IMLI / GHIST 控制余项 | 3 | <0.1% |")
-    lines.append("| **整机合计** | **22.48 KiB（2.73× 8.22 KiB TAGE-SC-L）** | **23,018** | **100.0%** |")
+    lines.append("| Pure-TAGE frontend | CBP2016 TAGE-SC-L (SC & Loop Predictor off) | 7,271 | 31.6% |")
+    lines.append("| TM automata array | 64 clauses × 40 inputs × 2 literals × 7-bit | 4,480 | 19.5% |")
+    lines.append("| Local history wide (`lh_wide`) | 1,024 entries × 8-bit | 1,024 | 4.4% |")
+    lines.append("| Local history deep (`lh_deep`) | 32,768 entries × 2-bit | 8,192 | 35.6% |")
+    lines.append("| Selector table | 4,096 entries × 4-bit signed `[-8, +7]` | 2,048 | 8.9% |")
+    lines.append("| Shared history registers | BWHIST / IMLI / GHIST control bits | 3 | <0.1% |")
+    lines.append("| **Total** | **22.48 KiB (2.73× 8.22 KiB TAGE-SC-L)** | **23,018** | **100.0%** |")
     lines.append("")
-    lines.append("## 2. Full-105 总均值与 6 大类 MPKI 对比")
+    lines.append("## 2. Full-105 Overall & Per-Category MPKI")
     lines.append("")
-    lines.append("单位均为 MPKI（越低越好）。`50P MPKI` 为 CBP2025 官方 50 Perc 口径，`IPC` 取自 Full Simulation。")
+    lines.append("All MPKI numbers are lower-is-better. `50P MPKI` is the official CBP2025 50-percent warmup metric; `IPC` is from Full Simulation.")
     lines.append("")
-    lines.append("| 类别 | Trace 数 | Pure-TAGE (7.10 KiB) | 8.22 KiB TAGE-SC-L | **TAGE-TM (22.48 KiB)** | 50P MPKI | IPC | 胜 Pure-TAGE | 胜 TAGE-SC-L |")
+    lines.append("| Category | Traces | Pure-TAGE (7.10 KiB) | 8.22 KiB TAGE-SC-L | **TAGE-TM (22.48 KiB)** | 50P MPKI | IPC | Wins vs Pure-TAGE | Wins vs TAGE-SC-L |")
     lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for c in cat_rows:
         lines.append(
@@ -198,25 +198,25 @@ def write_report(path: Path, rows: list[dict], cat_rows: list[dict], summary: di
             f"{c['wins_vs_pure']}/{c['n']} | {c['wins_vs_scl']}/{c['n']} |"
         )
     lines.append(
-        f"| **全部** | **{summary['total_traces']}** | **{summary['mean_pure_tage_mpki']:.4f}** | "
+        f"| **All** | **{summary['total_traces']}** | **{summary['mean_pure_tage_mpki']:.4f}** | "
         f"**{summary['mean_tage_sc_l_8kb_mpki']:.4f}** | **{summary['mean_tage_tm_mpki']:.4f}** | "
         f"**{summary['mean_tage_tm_50p_mpki']:.4f}** | **{summary['mean_ipc']:.4f}** | "
         f"**{summary['wins_vs_pure']}/{summary['total_traces']}** | **{summary['wins_vs_scl']}/{summary['total_traces']}** |"
     )
     lines.append("")
     lines.append(
-        f"- 相对 Pure-TAGE 前端：`{summary['mean_tage_tm_mpki'] - summary['mean_pure_tage_mpki']:+.4f}` MPKI"
-        f"（{summary['wins_vs_pure']}/{summary['total_traces']} 全胜），闭合与 8.22 KiB TAGE-SC-L 差距的 "
-        f"**{summary['gap_closure_vs_scl_pct']:.2f}%**。"
+        f"- **vs. Pure-TAGE frontend**: `{summary['mean_tage_tm_mpki'] - summary['mean_pure_tage_mpki']:+.4f}` MPKI "
+        f"({summary['wins_vs_pure']}/{summary['total_traces']} wins), closing "
+        f"**{summary['gap_closure_vs_scl_pct']:.2f}%** of the gap to 8.22 KiB TAGE-SC-L."
     )
     lines.append(
-        f"- 平均低信心激活率（`hard_rate`）：`{summary['mean_hard_rate'] * 100:.2f}%`"
-        "（其余分支直接透传 Pure-TAGE，不触发 TM 投票与训练）。"
+        f"- **Mean low-confidence activation rate (`hard_rate`)**: `{summary['mean_hard_rate'] * 100:.2f}%` "
+        "(remaining branches bypass TM inference and training directly)."
     )
     lines.append("")
-    lines.append("## 3. 全部 105 条 Trace 明细")
+    lines.append("## 3. All 105 Traces")
     lines.append("")
-    lines.append("| # | Trace | 类别 | Pure-TAGE | 8.22 KiB TAGE-SC-L | **TAGE-TM** | 50P MPKI | IPC | Δ vs Pure | Δ vs SCL |")
+    lines.append("| # | Trace | Category | Pure-TAGE | 8.22 KiB TAGE-SC-L | **TAGE-TM** | 50P MPKI | IPC | Δ vs Pure | Δ vs SCL |")
     lines.append("| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
 
     ordered: list[dict] = []
