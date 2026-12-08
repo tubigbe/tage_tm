@@ -1,0 +1,24 @@
+# build artifacts
+build/
+cbp
+cbp_shadow
+*.o
+*.d
+lib/*.o
+lib/libcbp.a
+
+# traces (15 GB, symlinked from the main repository, never committed)
+training_traces
+sample_traces
+*.gz
+
+# python bytecode
+__pycache__/
+*.pyc
+
+# run products that must not be committed
+results/*/logs/
+results/*/*.tmp
+results/smoke_closed_loop.log
+results/shadow_t6/
+results/git_publish_verify.txt
